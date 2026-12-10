@@ -61,13 +61,13 @@ export default function (pi) {
   function generate(ctx) {
     clear();
     if (ctx.mode !== "tui" || !editor) { status("编辑器未加载"); return; }
-    const model = ctx.modelRegistry.find("deepseek", "deepseek-flash");
-    if (!model) { status("未找到 deepseek/deepseek-flash，请检查 Pi 模型配置", true); return; }
     if (editor.getText()) { status("已有输入，跳过建议"); return; }
     if (!ctx.isIdle()) { status("Agent 仍在忙碌"); return; }
+    const model = ctx.model;
+    if (!model) { status("未选择主对话模型，无法生成建议", true); return; }
     const messages = conversation(ctx.sessionManager.getBranch());
     if (messages.at(-1)?.role !== "assistant") { status("没有可用的最终回复"); return; }
-    status(`生成中 · ${model.id}`, true);
+    status(`生成中 · ${model.provider}/${model.id}`, true);
     // Fire and forget: do not hold up the idle lifecycle or run an agent/tool loop.
     void request.run(async signal => {
       const response = await ctx.modelRegistry.streamSimple(model, {
