@@ -12,7 +12,7 @@ AI 编码助手开始工作前请阅读 [AGENTS.md](./AGENTS.md)。所有改动�
 | --- | --- | --- |
 | [Token 用量采集](./packages/pi-token-usage/README.md) | 采集新响应的缓存输入、非缓存输入、输出 Tokens，按项目、实际模型/供应商和 UTC 时间落盘；不做报表或数据库接入 | 加载即本地采集，不额外调用模型；保存项目路径，不存会话 ID 或消息正文 |
 | [PI 工作洞察](./packages/pi-work-insights/README.md) | 输出最近工作、决策、未闭环事项、提示词/协作偏好线索与短引用的 JSON；不负责画像、推荐或 backend 使用 | 普通 Pi 默认关闭，须 `/insights enable` 并确认；宿主可选用 `--work-insights-auto` 自动采集、无确认弹窗，可能产生模型费用 |
-| [下一句自动建议](./packages/pi-next-prompt/README.md) | 单次生成下一句提示词，输入框灰字展示，Tab 接受，不自动发送 | 加载后在正常回复结束时使用 `deepseek/deepseek-flash`，每次建议额外调用一次模型 |
+| [下一句自动建议](./packages/pi-next-prompt/README.md) | 单次生成下一句提示词，输入框灰字展示，Tab 接受，不自动发送 | 使用 Pi 当前选中的主对话模型，每次建议额外调用一次，可能消耗额度或产生费用 |
 | [模型额度切换](./packages/pi-model-fallback/README.md) | Codex 明确额度耗尽后，会话级切换到 OpenAI 官方 API 同 ID 模型并续接；无需加入 scoped models，信息不足时不自动切换 | 加载即启用，触发后按 API 计费；使用已有 OpenAI 配置 |
 | [分支助手](./packages/pi-branch/README.md) | `/branch status` 总结本地修改与远端进度；`/branch main` 确认后回默认分支并 fast-forward 更新，脏工作区交互授权 stash | 仅手动命令；总结确认后使用当前模型，可能计费和外发 diff；无自动启动检查 |
 | [Codex 账号选择](./packages/pi-codex-accounts/README.md) | 按 Git 仓库手动选择 personal/work 两个 ChatGPT OAuth 登录槽位；凭证留在用户级存储，不做额度轮换 | 两个槽位分别 `/login` 后，用 `/codex-account` 选择；不保证使用方式符合 OpenAI 条款 |
@@ -45,7 +45,7 @@ pi -e ./packages/pi-token-usage/src/extension.ts
 # 工作洞察：进入 Pi 后用 /insights enable 明确授权，再开始自动提取
 pi -e ./packages/pi-work-insights/src/extension.ts
 
-# 下一句建议：需配置 DeepSeek；加载后生成建议会调用模型
+# 下一句建议：加载后使用当前主对话模型生成建议
 pi -e ./packages/pi-next-prompt/extension.mjs
 
 # 额度切换：加载即可能在 Codex 额度耗尽后按 OpenAI API 计费
