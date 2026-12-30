@@ -31,7 +31,7 @@ const ctx = {
         { borderColor: text => text, selectList: {} }, { matches: () => false });
     },
   },
-  sessionManager: { getBranch: () => [
+  sessionManager: { getSessionId: () => "test-session-id", getBranch: () => [
     { type: "message", message: { role: "user", content: "实现功能" } },
     { type: "message", message: { role: "assistant", stopReason: "stop", content: [{ type: "text", text: "完成" }] } },
   ] },
@@ -39,6 +39,7 @@ const ctx = {
     streamSimple(model, context, options) {
       assert.equal(model, ctx.model);
       assert.equal(options.reasoning, "off");
+      assert.equal(options.sessionId, "test-session-id");
       assert.equal(context.tools, undefined);
       calls++;
       return { result: async () => reply("补充测试 🙂") };
@@ -101,4 +102,4 @@ await flush();
 assert.ok(lastStatus.includes("test provider unavailable"));
 assert.equal(editor.getText(), "");
 await emit("session_shutdown");
-console.log("SDK smoke passed: load, ghost render, Tab accept, dismissal, model switch, missing model, provider error, cleanup");
+console.log("SDK smoke passed: load, ghost render, Tab accept, dismissal, model switch, session id, missing model, provider error, cleanup");

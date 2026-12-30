@@ -73,7 +73,9 @@ export default function (pi) {
       const response = await ctx.modelRegistry.streamSimple(model, {
         systemPrompt: SYSTEM_PROMPT,
         messages: [{ role: "user", content: JSON.stringify(messages), timestamp: Date.now() }],
-      }, { signal, maxTokens: 256, reasoning: "off" }).result();
+      }, {
+        signal, maxTokens: 256, reasoning: "off", sessionId: ctx.sessionManager.getSessionId(),
+      }).result();
       if (response.stopReason !== "stop") {
         throw new Error(response.errorMessage || `模型未生成完整建议：${response.stopReason}`);
       }
